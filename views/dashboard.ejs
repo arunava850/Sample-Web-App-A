@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Spoke Web App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #f5f7fa;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .header {
+      background: white;
+      padding: 20px 32px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      color: #333;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .logout-button {
+      background: #dc3545;
+      color: white;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .logout-button:hover {
+      background: #c82333;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      color: #333;
+      font-size: 20px;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .user-info {
+      display: grid;
+      gap: 16px;
+    }
+
+    .info-item {
+      display: flex;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: #666;
+      min-width: 120px;
+    }
+
+    .info-value {
+      color: #333;
+    }
+
+    .success-badge {
+      display: inline-block;
+      background: #28a745;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .note {
+      background: #e7f3ff;
+      border-left: 4px solid #2196f3;
+      padding: 16px;
+      border-radius: 4px;
+      color: #333;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .note strong {
+      color: #1976d2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Dashboard</h1>
+      <a href="<%= logoutUrl %>" class="logout-button">Logout</a>
+    </div>
+
+    <div class="card">
+      <span class="success-badge">✓ Authenticated</span>
+      <h2>User Information</h2>
+      <div class="user-info">
+        <% if (user.email) { %>
+          <div class="info-item">
+            <span class="info-label">Email:</span>
+            <span class="info-value"><%= user.email %></span>
+          </div>
+        <% } %>
+        <% if (user.name) { %>
+          <div class="info-item">
+            <span class="info-label">Name:</span>
+            <span class="info-value"><%= user.name %></span>
+          </div>
+        <% } %>
+        <% if (user.id) { %>
+          <div class="info-item">
+            <span class="info-label">User ID:</span>
+            <span class="info-value"><%= user.id %></span>
+          </div>
+        <% } %>
+        <% if (Object.keys(user).length > 0) { %>
+          <% Object.keys(user).forEach(key => { %>
+            <% if (!['email', 'name', 'id'].includes(key)) { %>
+              <div class="info-item">
+                <span class="info-label"><%= key %>:</span>
+                <span class="info-value"><%= JSON.stringify(user[key]) %></span>
+              </div>
+            <% } %>
+          <% }); %>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="note">
+        <strong>Security Note:</strong> This app uses server-side authentication only. 
+        All auth verification is performed server-side via the Central Auth API. 
+        No tokens or auth state are stored in the browser.
+      </div>
+    </div>
+  </div>
+</body>
+</html>
