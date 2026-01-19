@@ -79,41 +79,43 @@ app.get('/auth/callback', (req, res) => {
 /**
  * GET /dashboard
  * Protected dashboard route
- * Verifies authentication server-side via Central Auth API
- * Redirects to / if not authenticated
  */
 app.get('/dashboard', async (req, res) => {
   try {
+    console.log('--- Dashboard Debug ---');
+    console.log('1. User visited /dashboard');
+    console.log('2. Incoming Cookies from Browser:', req.headers.cookie || 'NONE');
+
     // Server-side auth verification
-    // Forward cookies from incoming request to Central Auth
     const response = await axios.get(`${CENTRAL_AUTH_BASE_URL}/api/me`, {
       headers: {
         Cookie: req.headers.cookie || '',
       },
       withCredentials: true,
-      validateStatus: (status) => status < 500, // Don't throw on 401
+      validateStatus: (status) => status < 500,
     });
 
-    // If 401 Unauthorized, redirect to home (login)
+    console.log(`3. Central Auth Response Status: ${response.status}`);
+
     if (response.status === 401) {
+      console.log('4. Auth failed: 401 Unauthorized. Redirecting to /');
       return res.redirect('/');
     }
 
-    // If not 200, something went wrong - fail closed
     if (response.status !== 200) {
-      console.error('Unexpected status from Central Auth:', response.status);
+      console.error('4. Unexpected status:', response.status);
       return res.redirect('/');
     }
 
-    // Authenticated - render dashboard with user info
+    console.log('4. Auth successful! Rendering dashboard.');
     const userInfo = response.data;
     res.render('dashboard', {
       user: userInfo,
       logoutUrl: `${CENTRAL_AUTH_BASE_URL}/logout`,
     });
   } catch (error) {
-    // Fail closed on any error
-    console.error('Dashboard auth error:', error.message);
+    console.error('!!! Dashboard Error !!!');
+    console.error(error.message);
     res.redirect('/');
   }
 });
